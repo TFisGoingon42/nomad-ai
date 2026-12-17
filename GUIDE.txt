@@ -1,0 +1,155 @@
+NOMAD AI - CAPABILITIES & GUIDE
+================================
+
+Nomad AI is a complete offline AI workstation that lives on this drive. Plug it into any Windows 10/11 PC (or keep it in any folder), double-click the "Nomad AI" shortcut, and press START EVERYTHING. Nothing is installed into Windows: all programs, chats, settings and caches live in the Nomad AI folder (the only optional extra is a Desktop shortcut).
+
+FIRST RUN
+  Double-click INSTALL-SETUP.bat once. It downloads portable Python, Ollama, Goose, ripgrep and FFmpeg, the AI model(s) you pick,
+  and (optionally) the free offline reference library, then creates the "Nomad AI" shortcut. Re-run it any time to repair or add things.
+  INSTALL-SETUP.bat -Check shows what is installed; -DryRun shows what it would do without downloading anything.
+
+QUICK START
+  1. Double-click "Nomad AI" (compass icon) in the Nomad AI folder (or launch-nomad.bat).
+  2. Dashboard tab: check "This PC" - it tells you which model suits this computer.
+  3. Press START EVERYTHING. Wait for the dots to turn green.
+  4. Goose opens. Type, or click the microphone / live voice button to talk.
+  5. When finished press "Stop everything (safe to unplug)", then eject the drive.
+
+THE DASHBOARD
+  - This PC: CPU, RAM, GPU and VRAM of the computer you plugged into, plus a model recommendation.
+  - Status dots: green = running from the drive, amber = running from the PC's own install, grey = stopped.
+  - Ollama (AI engine): loads and runs the models. Port 11434.
+  - Live Voice Bridge: lets Goose listen and talk back out loud, fully offline. Port 8765.
+  - Goose (AI agent app): the chat window. It can read/write files, run commands and use tools for you. It is set to Autonomous mode (needed for live voice), so it carries out actions without asking first.
+    Extensions ON by default: Developer (files + shell), Computer Controller (web scraping, automation, docs), Memory, Todo,
+    Summarize, Chat Recall, Analyze, Summon, Scheduler, Apps, Auto Visualiser, Extension Manager, Top Of Mind and DuckDuckGo web
+    search (runs from the drive's portable Python). For live info Goose uses search or curl - it is told never to guess.
+  - Quick buttons open the Knowledge folder, Models list, Logs, Memory and the drive folder.
+  - "Open terminal with tools" opens a command prompt where python, node, npm, git, rg, ffmpeg, ollama and goose all work.
+
+TELEGRAM REMOTE (Remote (Telegram) tab)
+  Use Nomad AI from your phone. When the drive is plugged into a PC with internet, the bridge finds the connection
+  (checks every 15 seconds), connects to Telegram and messages you "Nomad AI is online on <PC>". If internet drops it
+  reconnects by itself. Turn it on/off on the Remote tab, "Restart bridge" there, or the Telegram row on the Dashboard.
+  Setup (once):
+    1. In Telegram, message @BotFather, send /newbot, choose a name and a username ending in "bot". Copy the token.
+    2. Paste the token into "Bot token", press Save Settings, then Turn ON.
+    3. Press Generate Pairing Code and send  /pair <code>  to your new bot. It locks itself to your Telegram account.
+  Remote tab settings: auto-connect, bot token, allowed IDs, model, voice-note replies, knowledge search, Allow Full PC
+  Control, agent mode (auto / always_goose / chat_only), default /weather location. The readout under the command list
+  shows the live mode, PC control, voice replies and knowledge search. "Open Telegram Inbox" opens data\inbox.
+
+  CHAT        just type, or send a voice note (transcribed offline; answered in text + a spoken voice reply)
+    /weather [place]        LIVE weather from Open-Meteo (wttr.in fallback) - e.g. /weather Austin, TX.
+                            Also understands "what's the weather in Denver?". /weather home <place> sets the default.
+                            Never guessed: if the lookup fails it says so.
+    /status /models /model <name> /voice on|off /clear /help
+  FILES & CLIPBOARD (needs Allow Full PC Control)
+    /get <path>             send a file from the PC to your phone (<= 49 MB; folders are zipped). Paths can be absolute or
+                            relative to the drive, your user folder (e.g. /get Desktop\notes.txt) or data\inbox.
+    send a file or photo    saved to data\inbox\ with a timestamped name. Add a caption and it is handled:
+                            "summarize this" (text/PDF -> local AI reads it), "run this" / "install this" -> Goose does it.
+    /clip                   read the PC's clipboard      /clip <text>   put text on the PC's clipboard
+  PC CONTROL (Allow Full PC Control ON)
+    /do <task>              Goose actually does it (open/close apps, edit files, look things up online with curl)
+    /cmd <powershell>       run a PowerShell command and get the output
+    /ss                     screenshot this PC (or say "take a screenshot")
+    /lock                   lock the PC          /kill <name|PID>   close a frozen app (Windows system processes are protected;
+                            explorer/dwm need "/kill explorer force")
+    /mode auto|agent|chat   how normal text/voice is handled (auto routes PC-action requests to Goose)
+  DIAGNOSTICS & RESCUE
+    /net                    IPs, gateway, Wi-Fi SSID/signal, DNS, public IP, ping 1.1.1.1 + google.com
+    /space                  drive usage + biggest folders in your profile, the Nomad AI drive and temp
+    /diag [check]           summary|disks|network|processes|events|drivers|services (tools\diag.ps1, read-only)
+    /rescue <mode>          startup|health|space|netreset|backup-drivers|cleanup-temp [apply]  (tools\rescue.ps1)
+  KNOWLEDGE
+    /search <query>         searches EVERY .txt/.md in knowledge\ (all categories + personal\)
+    /reindex                re-scan the library after adding files (extracts PDF text, rebuilds INDEX.txt)
+  TAKEOVER
+    /takeover               black fullscreen chat on this PC (or say "take over computer")
+    /say <msg>              show a message on the takeover screen (plain texts also go there while live)
+    /release                close takeover screen (or say "release computer" / "end takeover")
+  Settings live on the drive in data\telegram_config.json; log in logs\telegram.log (every /do task is logged).
+  Messages travel through Telegram's servers.
+
+THE MODELS (Models tab)
+  qwen2.5:7b               - Recommended main brain (~4.7 GB). Strong at agent work in Goose: planning, tool use, files, terminal tasks. Default model.
+  llama3.2:3b              - Lightweight (~2 GB). Fast on laptops and CPU-only PCs; good for chat, writing and brainstorming.
+  qwen2.5-coder:7b         - Fast coding specialist. Writes, fixes and explains code. Best choice on slower PCs.
+  qwen2.5vl:7b / llava:7b  - Vision model. Give it a screenshot or photo and ask what's in it, read text from images, explain diagrams.
+  nomic-embed-text         - Not for chatting. Converts text into "meaning vectors" so tools can search your knowledge files by meaning.
+  To switch model in Goose: Settings > Models > Ollama > pick one. To chat with a model directly: Models tab > select > "Chat in terminal".
+  To add more: type a name (e.g. llama3.2:3b) and press "Download model to drive". Browse names at ollama.com/library.
+
+SPEED NOTES
+  - First load of a 5 GB model from this USB SSD takes about 12-15 seconds; after that it is as fast as the PC allows.
+  - NVIDIA GPU with 8+ GB VRAM: everything runs fast. 4-6 GB VRAM: works, the big model is split between GPU and CPU.
+  - No NVIDIA GPU: runs on CPU, slower. Use llama3.2:3b for quicker answers.
+
+VOICE
+  - Live voice (talk and hear replies): handled by the Live Voice Bridge in voice-bridge\ using faster-whisper (speech-to-text), your local model, and the Kokoro neural voice (optional download) or Windows' built-in voice (text-to-speech). Goose is pre-configured to use it.
+  - Dictation (speak into the chat box): Goose can use local Whisper models (tiny, base, small, medium) - pick one in Goose Settings > Voice. Medium is the most accurate; small/base are faster on weak PCs.
+
+KNOWLEDGE & MEMORY
+  - knowledge\personal (recommended), notes, pdfs, code, reference: drop files here, then Re-index. Ask Goose things like "search my knowledge folder for ..." or "summarize the PDFs in knowledge\pdfs". The path is also in the NOMAD_KNOWLEDGE environment variable.
+  - memory\: a place for long-term notes, SQLite databases and anything you want Goose to remember between sessions. Goose's own memory extension stores its data inside goose\config on this drive, so it travels with you too.
+
+OFFLINE KNOWLEDGE LIBRARY (PC Rescue & Knowledge tab, knowledge\)
+  Compact cheat sheets ship with Nomad AI. The setup wizard can download the core free manuals (medical, survival, Linux Command
+  Line, Pro Git); the other titles below are free public-domain documents you can drop into the matching folder, then Re-index.
+  Free public-domain / open-access manuals (each PDF gets a searchable .txt copy) plus compact cheat sheets:
+  - MEDICAL: Where There Is No Doctor, Where There Is No Dentist (Hesperian), TC 4-02.1 Army First Aid
+  - SURVIVAL: FM 21-76 + FM 3-05.70 Army Survival, TC 3-21.76 Ranger Handbook, FEMA "Are You Ready?",
+    FEMA CERT Basic Training manual (disaster medical, light search & rescue), Ready.gov kit checklist, CDC safe water
+  - FOOD & WATER: USDA Complete Guide to Home Canning (2015, all 8 parts), EPA Emergency Disinfection of Drinking Water,
+    USDA Keep Your Food Safe During Emergencies
+  - NAVIGATION: TC 3-25.26 Map Reading and Land Navigation
+  - COMMUNICATIONS: CISA NIFOG field operations guide (frequencies, channel plans), ARRL ARES Field Resources Manual,
+    ARRL US ham band chart, Radio Quick Reference (phonetic alphabet, prowords, MAYDAY format, FRS/GMRS/MURS/CB/NOAA/marine)
+  - ELECTRICAL & MECHANICAL: Navy NEETS modules 1-5 (DC, AC/transformers, circuit protection & meters, wiring &
+    schematics, generators & motors), TM 9-8000 Principles of Automotive Vehicles, Automotive Troubleshooting Quick Guide,
+    Knots, Splices and Rope Work (Verrill), NREL consumer guide to solar power
+  - TECH REFERENCE: The Linux Command Line (Shotts), Pro Git, cheat sheets for PowerShell, Windows troubleshooting,
+    Linux/Bash, Git, Python, networking/ports/subnetting
+  - PERSONAL: knowledge\personal\ - drop your own PDF/TXT/MD files (car manual, house docs, guides, notes) and press
+    "Re-index Knowledge Library" (or Telegram /reindex). tools\index_knowledge.py extracts PDF text and rebuilds INDEX.txt.
+  Search: the Search box on the PC Rescue & Knowledge tab, Telegram /search, or ask Goose "search my knowledge folder for ...".
+  Full list with sizes and descriptions: knowledge\INDEX.txt ("Library index" button).
+  Reference only - not a substitute for professional medical care; call emergency services when you can.
+
+PC RESCUE TOOLKIT (PC Rescue & Knowledge tab, tools\rescue.ps1 - portable, works on any Windows 10/11 PC)
+  Startup Apps          registry Run keys, Startup folders and non-Microsoft logon/boot scheduled tasks (read-only)
+  Battery & SSD Health  battery wear % and cycles (powercfg), disk health + SMART counters, failure prediction (read-only)
+  Disk Space Hogs       free space per drive, biggest folders in your profile, the drive and temp folders (read-only)
+  Network/DNS Reset     flush + re-register DNS, renew IP. "Full Winsock reset" (admin) also resets Winsock/TCP-IP (reboot)
+  Backup Drivers        exports third-party drivers + systeminfo/ipconfig/driver list/Wi-Fi profiles to
+                        data\backups\drivers\<PC>-<date>\  (driver export needs the Control Center running as Administrator)
+  Temp Cleanup          preview first; "apply" deletes temp files older than 24 h and browser caches (asks to confirm)
+  Command line:  powershell -ExecutionPolicy Bypass -File tools\rescue.ps1 <startup|health|space|netreset|backup-drivers|cleanup-temp|all> [-Apply] [-Full]
+  (no mode = interactive menu). Telegram: /rescue <mode>, /space, /net.
+
+TOOLS (tools\ - all portable)
+  Python 3.12 (with pip and tkinter) - scripts, data work, runs the voice bridge.
+  Node.js / Git (optional)            - drop portable copies into tools\node and tools\git; they are added to PATH automatically.
+  ripgrep (rg)                        - extremely fast text search across folders.
+  ffmpeg                              - convert, trim and extract audio/video.
+  "Repair / update extras" (Tools tab) re-runs the setup wizard to re-download anything missing.
+
+FOLDERS
+  app\            The Control Center program.
+  remote\         Telegram Remote Bridge (telegram_bridge.py, takeover_chat.py, start-telegram.bat, stop-telegram.bat).
+  data\inbox\     Files you send to the Telegram bot.   data\backups\  Config + driver backups.
+  assets\         Nomad AI icon files.
+  goose\app       Goose desktop app.     goose\config  Goose settings, secrets, recipes, memory.
+  goose\data      Goose data (sessions, Whisper dictation models).
+  ollama\bin      Ollama engine + NVIDIA CUDA libraries.   ollama\models  All models.
+  voice-bridge\   Live voice server.     (voice models live in voice-bridge\models)
+  knowledge\      Your documents.        memory\        Long-term memory.
+  data\          Chats, settings, caches, temp files (APPDATA, LOCALAPPDATA and TEMP are redirected here, so nothing is left on the host PC).
+  tools\          Portable runtimes + rescue.ps1 (PC rescue), diag.ps1 (diagnostics), index_knowledge.py (library indexer).     INSTALL-SETUP.bat  first-run setup / repair (tools\setup_wizard.ps1).   logs\  Troubleshooting logs.
+
+TROUBLESHOOTING
+  - Ollama dot is amber: the PC already runs its own Ollama. Press Start on Ollama and answer Yes to switch to the drive copy.
+  - Shortcut does nothing on another PC (different drive letter): open the Nomad AI folder and double-click launch-nomad.bat; the Control Center then fixes the shortcut automatically.
+  - Windows SmartScreen may ask the first time - choose "More info" > "Run anyway".
+  - Look in logs\ for ollama-serve.log and voice bridge logs.
